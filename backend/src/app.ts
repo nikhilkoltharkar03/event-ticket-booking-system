@@ -4,6 +4,7 @@ import express, { Express } from 'express';
 import { env } from './config/env';
 import { prisma as defaultPrisma } from './config/prisma';
 import { AuthController } from './controllers/auth.controller';
+import { EventController } from './controllers/event.controller';
 import { IClock } from './domain/interfaces';
 import {
   BcryptPasswordHasher,
@@ -12,9 +13,12 @@ import {
 } from './infrastructure/security';
 import { createAuthenticateMiddleware } from './middlewares/auth.middleware';
 import { errorHandler } from './middlewares/error.middleware';
+import { PrismaEventRepository } from './repositories/prisma-event.repository';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
 import { createAuthRouter } from './routes/auth.routes';
+import { createEventRouter } from './routes/event.routes';
 import { AuthService } from './services/auth.service';
+import { EventService } from './services/event.service';
 
 export interface AppDependencies {
   prisma?: PrismaClient;
@@ -35,19 +39,21 @@ export function createApp(deps: AppDependencies = {}): Express {
   const jwtExpiresIn = deps.jwtExpiresIn ?? env.jwtExpiresIn;
   const adminInviteCode = deps.adminInviteCode ?? env.adminInviteCode;
 
-  void clock;
-
   const userRepository = new PrismaUserRepository(prisma);
+  const eventRepository = new PrismaEventRepository(prisma);
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService(jwtSecret, jwtExpiresIn);
+
   const authService = new AuthService(
     userRepository,
     passwordHasher,
     tokenService,
     adminInviteCode,
   );
+  const eventService = new EventService(eventRepository, clock);
 
   const authController = new AuthController(authService);
+  const eventController = new EventController(eventService);
   const authenticate = createAuthenticateMiddleware(tokenService);
 
   app.use(cors());
@@ -58,6 +64,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   });
 
   app.use('/api/auth', createAuthRouter(authController, authenticate));
+  app.use('/api/events', createEventRouter(eventController, authenticate));
 
   app.use(errorHandler);
 
