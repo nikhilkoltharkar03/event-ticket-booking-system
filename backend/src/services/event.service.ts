@@ -6,6 +6,7 @@ import {
   IEventRepository,
   UpdateEventInput,
 } from '../domain/interfaces';
+import { roundCurrency } from '../domain/money';
 import { EventRecord } from '../domain/types';
 
 /**
@@ -30,7 +31,7 @@ export class EventService {
       venue: input.venue.trim(),
       category: input.category.trim().toLowerCase(),
       dateTime: input.dateTime,
-      ticketPrice: input.ticketPrice,
+      ticketPrice: roundCurrency(input.ticketPrice),
       seatsAvailable: input.seatsAvailable,
     });
   }
@@ -98,6 +99,9 @@ export class EventService {
     }
     if (input.category !== undefined) {
       updateData.category = input.category.trim().toLowerCase();
+    }
+    if (input.ticketPrice !== undefined) {
+      updateData.ticketPrice = roundCurrency(input.ticketPrice);
     }
 
     return this.eventRepository.update(id, updateData);

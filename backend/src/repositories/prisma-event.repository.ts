@@ -1,4 +1,4 @@
-import { Prisma, PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import {
   CreateEventInput,
   EventSearchFilters,
@@ -6,6 +6,7 @@ import {
   UpdateEventInput,
 } from '../domain/interfaces';
 import { EventRecord } from '../domain/types';
+import { buildEventSearchWhere, matchesEventTextFilters } from './event-query.builder';
 
 export class PrismaEventRepository implements IEventRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -26,55 +27,13 @@ export class PrismaEventRepository implements IEventRepository {
   }
 
   async search(filters: EventSearchFilters, options?: { after?: Date }): Promise<EventRecord[]> {
-    const where: Prisma.EventWhereInput = {};
-    const dateFilter: Prisma.DateTimeFilter = {};
-    const priceFilter: Prisma.FloatFilter = {};
-
-    if (options?.after) {
-      dateFilter.gt = options.after;
-    }
-    if (filters.startDate) {
-      dateFilter.gte =
-        options?.after && options.after >= filters.startDate ? undefined : filters.startDate;
-    }
-    if (filters.endDate) {
-      dateFilter.lte = filters.endDate;
-    }
-    if (Object.values(dateFilter).some((v) => v !== undefined)) {
-      where.dateTime = dateFilter;
-    }
-
-    if (filters.minPrice !== undefined) {
-      priceFilter.gte = filters.minPrice;
-    }
-    if (filters.maxPrice !== undefined) {
-      priceFilter.lte = filters.maxPrice;
-    }
-    if (Object.values(priceFilter).some((v) => v !== undefined)) {
-      where.ticketPrice = priceFilter;
-    }
-
-    if (filters.category) {
-      where.category = filters.category;
-    }
-
+    const where = buildEventSearchWhere(filters, options);
     const candidates = await this.prisma.event.findMany({
       where,
       orderBy: { dateTime: 'asc' },
     });
 
-    const nameTerm = filters.name?.toLowerCase();
-    const venueTerm = filters.venue?.toLowerCase();
-
-    return candidates.filter((event) => {
-      if (nameTerm && !event.name.toLowerCase().includes(nameTerm)) {
-        return false;
-      }
-      if (venueTerm && !event.venue.toLowerCase().includes(venueTerm)) {
-        return false;
-      }
-      return true;
-    });
+    return candidates.filter((event) => matchesEventTextFilters(event, filters));
   }
 
   async create(data: CreateEventInput): Promise<EventRecord> {
