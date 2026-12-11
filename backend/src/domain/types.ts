@@ -42,6 +42,22 @@ export interface EventRecord {
   updatedAt: Date;
 }
 
+export type BookingStatus = 'confirmed' | 'cancelled';
+
+export interface BookingRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: Date;
+  status: BookingStatus;
+}
+
+export interface BookingWithEvent extends BookingRecord {
+  event: EventRecord;
+}
+
 /**
  * Strips sensitive fields (such as passwordHash) before returning a user DTO.
  */

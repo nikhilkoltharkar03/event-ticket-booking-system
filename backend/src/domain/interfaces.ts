@@ -1,4 +1,4 @@
-import { AuthTokenPayload, EventRecord, UserRecord, UserRole } from './types';
+import { AuthTokenPayload, BookingWithEvent, EventRecord, UserRecord, UserRole } from './types';
 
 export interface CreateUserInput {
   name: string;
@@ -44,6 +44,27 @@ export interface IEventRepository {
   update(id: string, data: UpdateEventInput): Promise<EventRecord>;
   delete(id: string): Promise<void>;
   addSeats(id: string, seats: number): Promise<EventRecord>;
+}
+
+export interface CreateBookingAtomicInput {
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: Date;
+}
+
+export interface CancelBookingAtomicInput {
+  bookingId: string;
+  eventId: string;
+  tickets: number;
+}
+
+export interface IBookingRepository {
+  createBookingWithSeatDecrement(input: CreateBookingAtomicInput): Promise<BookingWithEvent>;
+  findByIdWithEvent(id: string): Promise<BookingWithEvent | null>;
+  findByUserIdWithEvent(userId: string): Promise<BookingWithEvent[]>;
+  cancelBookingWithSeatRestore(input: CancelBookingAtomicInput): Promise<BookingWithEvent>;
 }
 
 export interface IPasswordHasher {
