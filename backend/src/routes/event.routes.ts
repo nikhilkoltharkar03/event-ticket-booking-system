@@ -1,7 +1,9 @@
 import { RequestHandler, Router } from 'express';
+import { BookingController } from '../controllers/booking.controller';
 import { EventController } from '../controllers/event.controller';
 import { requireAdmin } from '../middlewares/auth.middleware';
 import { validateBody, validateQuery } from '../middlewares/validate.middleware';
+import { bookTicketsSchema } from '../validators/booking.validator';
 import {
   addSeatsSchema,
   createEventSchema,
@@ -11,6 +13,7 @@ import {
 
 export function createEventRouter(
   controller: EventController,
+  bookingController: BookingController,
   authenticate: RequestHandler,
 ): Router {
   const router = Router();
@@ -25,6 +28,7 @@ export function createEventRouter(
   router.put('/:id', requireAdmin, validateBody(updateEventSchema), controller.update);
   router.delete('/:id', requireAdmin, controller.delete);
   router.post('/:id/add-seats', requireAdmin, validateBody(addSeatsSchema), controller.addSeats);
+  router.post('/:id/book', validateBody(bookTicketsSchema), bookingController.bookTickets);
 
   return router;
 }
