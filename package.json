@@ -1,0 +1,16 @@
+{
+  "name": "event-ticket-booking-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Event Ticket Booking System - Incubyte TDD Kata",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "test:backend": "npm --prefix backend test",
+    "test:backend:coverage": "npm --prefix backend run test:coverage",
+    "typecheck:backend": "npm --prefix backend run typecheck",
+    "build:backend": "npm --prefix backend run build",
+    "db:generate": "npm --prefix backend run db:generate",
+    "db:push": "npm --prefix backend run db:push",
+    "seed": "npm --prefix backend run seed"
+  }
+}
