@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { Booking, Event, PrismaClient } from '@prisma/client';
 import { ConflictError } from '../domain/errors';
 import {
   CancelBookingAtomicInput,
@@ -6,6 +6,21 @@ import {
   IBookingRepository,
 } from '../domain/interfaces';
 import { BookingStatus, BookingWithEvent } from '../domain/types';
+
+type BookingRowWithEvent = Booking & { event: Event };
+
+function toBookingWithEvent(row: BookingRowWithEvent): BookingWithEvent {
+  return {
+    id: row.id,
+    userId: row.userId,
+    eventId: row.eventId,
+    tickets: row.tickets,
+    totalPrice: row.totalPrice,
+    bookedAt: row.bookedAt,
+    status: row.status as BookingStatus,
+    event: row.event,
+  };
+}
 
 export class PrismaBookingRepository implements IBookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -38,10 +53,7 @@ export class PrismaBookingRepository implements IBookingRepository {
         include: { event: true },
       });
 
-      return {
-        ...created,
-        status: created.status as BookingStatus,
-      };
+      return toBookingWithEvent(created);
     });
   }
 
@@ -51,7 +63,7 @@ export class PrismaBookingRepository implements IBookingRepository {
       include: { event: true },
     });
 
-    return row ? { ...row, status: row.status as BookingStatus } : null;
+    return row ? toBookingWithEvent(row) : null;
   }
 
   async findByUserIdWithEvent(userId: string): Promise<BookingWithEvent[]> {
@@ -61,10 +73,7 @@ export class PrismaBookingRepository implements IBookingRepository {
       orderBy: { bookedAt: 'desc' },
     });
 
-    return rows.map((row) => ({
-      ...row,
-      status: row.status as BookingStatus,
-    }));
+    return rows.map(toBookingWithEvent);
   }
 
   async cancelBookingWithSeatRestore(input: CancelBookingAtomicInput): Promise<BookingWithEvent> {
@@ -95,10 +104,7 @@ export class PrismaBookingRepository implements IBookingRepository {
         include: { event: true },
       });
 
-      return {
-        ...refreshed,
-        status: refreshed.status as BookingStatus,
-      };
+      return toBookingWithEvent(refreshed);
     });
   }
 }
