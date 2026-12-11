@@ -76,3 +76,35 @@
   - Extracted `validateBody(schema)` and `validateQuery(schema)` into `src/middlewares/validate.middleware.ts`, storing validated query parameters on `req.validatedQuery` (compatible with Express 5's read-only `req.query` getter).
   - Extracted `errorHandler` into `src/middlewares/error.middleware.ts` to map `AppError` subclasses (`ValidationError` 400, `UnauthorizedError` 401, `ForbiddenError` 403, `NotFoundError` 404, `ConflictError` 409), `ZodError` (400), Prisma `P2002` unique constraint conflicts (409), and malformed JSON `SyntaxError` (400) uniformly.
 - **Why:** Adding new endpoints or domain errors requires zero error-mapping changes in controllers.
+
+---
+
+## ADR-007: Event Code & Category Normalization and Cross-DB Case-Insensitive Search
+
+- **Status:** Accepted (Phase 2)
+- **Context:** The specification enforces globally unique `eventCode` values and supports searching events by `name`, `venue`, and `category`. Additionally, Prisma's `mode: 'insensitive'` string filter works on PostgreSQL but is not supported on SQLite.
+- **Decision:**
+  - Normalize `eventCode` to trimmed uppercase (e.g., `evt-001` → `EVT-001`) and `category` to trimmed lowercase (`Concert` → `concert`) on create, update, and search.
+  - Execute date-range, price-range, upcoming cutoff, and category predicates in SQL via `buildEventSearchWhere()`, and perform portable case-insensitive substring matching for `name` and `venue` in `matchesEventTextFilters()`.
+- **Why:** Prevents case-only duplicate event codes (`evt-1` vs `EVT-1`), keeps search behavior 100% identical across SQLite (local/CI) and PostgreSQL (production), and cleanly isolates query logic in `event-query.builder.ts`.
+
+---
+
+## ADR-008: Upcoming Events Filtering via Injectable `IClock` and Optional `includePast`
+
+- **Status:** Accepted (Phase 2)
+- **Context:** `GET /api/events` and `GET /api/events/search` must return upcoming events (`dateTime > now`), while Admin dashboards often need visibility into past events for auditing or cleanup.
+- **Decision:** `EventService` uses the injected `IClock.now()` boundary by default (`dateTime > now`) and accepts an optional `?includePast=true` flag for full event listings.
+- **Why:** Keeps upcoming discovery strict for attendees, gives admins full lifecycle visibility when explicitly requested, and allows unit/integration tests to freeze time deterministically.
+
+---
+
+## ADR-009: Express Route Ordering (`/api/events/search` Before `/:id`) and Atomic Seat Increments
+
+- **Status:** Accepted (Phase 2)
+- **Context:** In Express routers, parameterized routes like `/:id` match any single path segment if registered before static paths, and concurrent `add-seats` calls could lose updates if implemented as read-then-write.
+- **Decision:**
+  - Mount `GET /api/events/search` before all `/:id` routes in `src/routes/event.routes.ts`.
+  - Implement `addSeats` using Prisma's atomic `{ increment: seats }` update after validating whole integers $\ge 1$.
+  - Round `ticketPrice` through integer-cent math in `src/domain/money.ts`.
+- **Why:** Prevents route shadowing bugs, eliminates lost-update races on seat replenishment, and prevents floating-point rounding drift in currency values.
