@@ -1,4 +1,4 @@
-import { AuthTokenPayload, UserRecord, UserRole } from './types';
+import { AuthTokenPayload, EventRecord, UserRecord, UserRole } from './types';
 
 export interface CreateUserInput {
   name: string;
@@ -7,10 +7,43 @@ export interface CreateUserInput {
   role: UserRole;
 }
 
+export interface CreateEventInput {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: Date;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+export type UpdateEventInput = Partial<CreateEventInput>;
+
+export interface EventSearchFilters {
+  name?: string;
+  venue?: string;
+  category?: string;
+  startDate?: Date;
+  endDate?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
 export interface IUserRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: string): Promise<UserRecord | null>;
   create(data: CreateUserInput): Promise<UserRecord>;
+}
+
+export interface IEventRepository {
+  findById(id: string): Promise<EventRecord | null>;
+  findByCode(eventCode: string): Promise<EventRecord | null>;
+  findAll(options?: { after?: Date }): Promise<EventRecord[]>;
+  search(filters: EventSearchFilters, options?: { after?: Date }): Promise<EventRecord[]>;
+  create(data: CreateEventInput): Promise<EventRecord>;
+  update(id: string, data: UpdateEventInput): Promise<EventRecord>;
+  delete(id: string): Promise<void>;
+  addSeats(id: string, seats: number): Promise<EventRecord>;
 }
 
 export interface IPasswordHasher {

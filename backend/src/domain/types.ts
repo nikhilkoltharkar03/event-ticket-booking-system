@@ -29,6 +29,19 @@ export interface AuthResult {
   user: PublicUser;
 }
 
+export interface EventRecord {
+  id: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: Date;
+  ticketPrice: number;
+  seatsAvailable: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 /**
  * Strips sensitive fields (such as passwordHash) before returning a user DTO.
  */
