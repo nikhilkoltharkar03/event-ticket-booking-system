@@ -1,32 +1,17 @@
 import { Request, Response } from 'express';
-import { z } from 'zod';
 import { UnauthorizedError } from '../domain/errors';
-import { AuthService } from '../services/auth.service';
-
-const registerBodySchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(100),
-  email: z.string().trim().email('Valid email is required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  adminInviteCode: z.string().optional(),
-});
-
-const loginBodySchema = z.object({
-  email: z.string().trim().email('Valid email is required'),
-  password: z.string().min(1, 'Password is required'),
-});
+import { AuthService, LoginInput, RegisterInput } from '../services/auth.service';
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   register = async (req: Request, res: Response): Promise<void> => {
-    const payload = registerBodySchema.parse(req.body);
-    const result = await this.authService.register(payload);
+    const result = await this.authService.register(req.body as RegisterInput);
     res.status(201).json(result);
   };
 
   login = async (req: Request, res: Response): Promise<void> => {
-    const payload = loginBodySchema.parse(req.body);
-    const result = await this.authService.login(payload);
+    const result = await this.authService.login(req.body as LoginInput);
     res.status(200).json(result);
   };
 

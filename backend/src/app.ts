@@ -1,11 +1,9 @@
 import { PrismaClient } from '@prisma/client';
 import cors from 'cors';
-import express, { Express, NextFunction, Request, Response } from 'express';
-import { ZodError } from 'zod';
+import express, { Express } from 'express';
 import { env } from './config/env';
 import { prisma as defaultPrisma } from './config/prisma';
 import { AuthController } from './controllers/auth.controller';
-import { AppError } from './domain/errors';
 import { IClock } from './domain/interfaces';
 import {
   BcryptPasswordHasher,
@@ -13,6 +11,7 @@ import {
   SystemClock,
 } from './infrastructure/security';
 import { createAuthenticateMiddleware } from './middlewares/auth.middleware';
+import { errorHandler } from './middlewares/error.middleware';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
 import { createAuthRouter } from './routes/auth.routes';
 import { AuthService } from './services/auth.service';
@@ -60,30 +59,7 @@ export function createApp(deps: AppDependencies = {}): Express {
 
   app.use('/api/auth', createAuthRouter(authController, authenticate));
 
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    if (err instanceof AppError) {
-      res.status(err.statusCode).json({
-        error: err.message,
-        code: err.code,
-        ...(err.details !== undefined ? { details: err.details } : {}),
-      });
-      return;
-    }
-
-    if (err instanceof ZodError) {
-      res.status(400).json({
-        error: err.issues[0]?.message ?? 'Validation failed',
-        code: 'VALIDATION_ERROR',
-        details: err.issues,
-      });
-      return;
-    }
-
-    res.status(500).json({
-      error: 'Internal server error',
-      code: 'INTERNAL_ERROR',
-    });
-  });
+  app.use(errorHandler);
 
   return app;
 }
