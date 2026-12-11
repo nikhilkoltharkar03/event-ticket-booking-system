@@ -108,3 +108,32 @@
   - Implement `addSeats` using Prisma's atomic `{ increment: seats }` update after validating whole integers $\ge 1$.
   - Round `ticketPrice` through integer-cent math in `src/domain/money.ts`.
 - **Why:** Prevents route shadowing bugs, eliminates lost-update races on seat replenishment, and prevents floating-point rounding drift in currency values.
+
+---
+
+## ADR-010: Atomic Conditional Database Transactions for Race-Condition-Free Booking & Cancellation
+
+- **Status:** Accepted (Phase 3)
+- **Context:** Naive read-check-then-update logic allows concurrent requests to oversell the last remaining tickets or double-restore seats during rapid double-cancellation clicks.
+- **Decision:** Execute both booking seat decrement and cancellation seat restoration inside `prisma.$transaction(...)` using conditional `updateMany` guards:
+  - Booking: `updateMany({ where: { id: eventId, seatsAvailable: { gte: tickets } }, data: { seatsAvailable: { decrement: tickets } } })` — throws `ConflictError (409)` if `count === 0`.
+  - Cancellation: `updateMany({ where: { id: bookingId, status: 'confirmed' }, data: { status: 'cancelled' } })` — throws `ConflictError (409)` if `count === 0`, and only increments `seatsAvailable` when `count === 1`.
+- **Why:** Guarantees database-level atomicity so seat inventory never drops below zero and seats are never refunded twice under concurrent load (verified via `Promise.all` integration tests).
+
+---
+
+## ADR-011: Integer-Cent Monetary Calculations & Booking-Time Price Snapshots
+
+- **Status:** Accepted (Phase 3)
+- **Context:** JavaScript IEEE-754 floating-point multiplication causes drift (e.g., `19.99 * 3 === 59.970000000000006`), and the specification requires `totalPrice` to reflect the ticket price **at the time of booking**.
+- **Decision:** Compute `totalPrice` via integer-cent arithmetic in `calculateTotalPrice()` and persist it directly on the `Booking` record.
+- **Why:** Prevents floating-point rounding bugs and ensures historical receipts remain immutable even if an Admin edits the event's ticket price later.
+
+---
+
+## ADR-012: Strict Creator-Only Cancellation Ownership
+
+- **Status:** Accepted (Phase 3)
+- **Context:** The specification states: *"Only the user who made a booking can cancel it, and only before the event starts."*
+- **Decision:** Enforce `booking.userId === authenticatedUserId` strictly in `BookingService.cancelBooking` without an Admin bypass, returning `403 Forbidden` for any other user (including Admins) and `400 ValidationError` once `event.dateTime <= clock.now()`.
+- **Why:** Honors the exact domain rule and ensures Admins cannot accidentally or unilaterally cancel an attendee's confirmed booking.
