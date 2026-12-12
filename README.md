@@ -87,7 +87,7 @@ flowchart LR
 
 ### 1. Clone & Configure Backend
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/nikhilkoltharkar03/event-ticket-booking-system.git
 cd event-ticket-booking-system
 
 cd backend
