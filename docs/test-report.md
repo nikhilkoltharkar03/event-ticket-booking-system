@@ -1,6 +1,6 @@
 # Automated Test & Coverage Report
 
-> **Last Updated:** Phase 5 (Full-Stack Test Suite Complete — Backend 63/63 + Frontend 7/7)
+> **Last Updated:** Phase 6 (Full-Stack Test Suite Complete — Backend 63/63 + Frontend 9/9)
 
 ---
 
@@ -46,7 +46,7 @@
 ## Frontend Test Suite (`frontend/npm test`)
 
 - **Runner:** Vitest `v3.2.7` + `jsdom` + `@testing-library/react`
-- **Result:** **4 test files passed (4/4)** | **7 tests passed (7/7)** | **0 failed** | **0 skipped**
+- **Result:** **5 test files passed (5/5)** | **9 tests passed (9/9)** | **0 failed** | **0 skipped**
 
 ### Suite Breakdown
 
@@ -56,3 +56,4 @@
 | `tests/events-dashboard.test.tsx` | Component (RTL) | 3 | Disabled `Book` states (sold-out/started), category/search filter dispatch, `BookTicketModal` total price & seat decrement |
 | `tests/bookings.test.tsx` | Component (RTL) | 1 | Conditional `Cancel Booking` button (only confirmed upcoming) & two-step confirmation cancel |
 | `tests/admin.test.tsx` | Component (RTL) | 1 | `Include Past Events` toggle, create event modal, `+50` add-seats preset, inline delete confirmation |
+| `tests/navbar.test.tsx` | Component (RTL) | 2 | Role-scoped nav links (`USER` vs `ADMIN`) and `Sign Out` logout trigger |

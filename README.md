@@ -2,9 +2,15 @@
 
 A full-stack **Event Ticket Booking System** built from scratch using strict **Test-Driven Development (Red → Green → Refactor)**, **SOLID** architecture, persistent **SQLite / PostgreSQL (Prisma ORM)** storage, and a clean **"Box Office Editorial"** React + Tailwind CSS v4 Single-Page Application.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://event-ticket-booking-system-eta.vercel.app)
 [![CI Verification](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-70%20Passing%20(63%20Backend%20%2B%207%20Frontend)-166534)](docs/test-report.md)
+[![Tests](https://img.shields.io/badge/Tests-72%20Passing%20(63%20Backend%20%2B%209%20Frontend)-166534)](docs/test-report.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](backend/tsconfig.json)
+
+### Live Deployment
+- **Frontend SPA (Vercel):** https://event-ticket-booking-system-eta.vercel.app
+- **Backend API Health (Render + Neon PostgreSQL):** https://event-ticket-booking-system-2hpa.onrender.com/api/health
+- **Note:** The backend runs on Render's free tier, so the very first request after 15 minutes of inactivity may take ~30–50 seconds to wake up.
 
 ---
 
@@ -154,7 +160,7 @@ npm run build
 ```
 
 - **Backend:** **10 test files, 63 tests passing** (unit + SQLite integration + concurrency race tests)
-- **Frontend:** **4 test files, 7 tests passing** (Vitest + React Testing Library)
+- **Frontend:** **5 test files, 9 tests passing** (Vitest + React Testing Library)
 - See full breakdown in [`docs/test-report.md`](docs/test-report.md).
 
 ---
