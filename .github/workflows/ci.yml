@@ -1,0 +1,73 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend API (Typecheck, Tests, Coverage, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Typecheck backend
+        run: npm run typecheck
+
+      - name: Run backend unit & integration tests with coverage
+        env:
+          DATABASE_URL: file:./dev.db
+          JWT_SECRET: ci-test-jwt-secret
+          ADMIN_INVITE_CODE: CI-ADMIN
+        run: npm run test:coverage
+
+      - name: Build backend
+        run: npm run build
+
+  frontend:
+    name: Frontend SPA (Typecheck, Tests, Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck frontend
+        run: npm run typecheck
+
+      - name: Run frontend component tests
+        run: npm test
+
+      - name: Build frontend production bundle
+        run: npm run build
