@@ -159,6 +159,16 @@ npm run build
 
 ---
 
+## Deployment (Vercel + Render + Neon PostgreSQL)
+
+Production deployment configs are included so the app can run permanently on free cloud tiers without SQLite ephemeral filesystem resets:
+
+1. **Database ([Neon](https://neon.tech)):** Create a PostgreSQL database and copy the pooled `DATABASE_URL`.
+2. **Backend ([Render](https://render.com)):** Connect this repo using [`render.yaml`](render.yaml) (Root Directory: `backend`, Build: `npm ci --include=dev && npm run build:prod`, Start: `npm run start:prod`) and set `DATABASE_URL` + `CORS_ORIGIN`.
+3. **Frontend ([Vercel](https://vercel.com)):** Import this repo with Root Directory `frontend` (SPA routing configured via [`frontend/vercel.json`](frontend/vercel.json)) and set `VITE_API_URL` to your Render URL.
+
+---
+
 ## My AI Usage
 
 ### AI Tools Used

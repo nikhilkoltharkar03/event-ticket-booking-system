@@ -160,3 +160,12 @@
   - Centralize HTTP calls in `src/api/*` with `ApiError` normalization and share integer-cent `calculateTotalPrice()` logic with the backend so live checkout previews always match server calculations.
   - Drive frontend UI behavior with Vitest + React Testing Library component tests written test-first (`auth.test.tsx`, `events-dashboard.test.tsx`, `bookings.test.tsx`, `admin.test.tsx`).
 - **Why:** Keeps UI state predictable, matches backend business rules (including disabled states and price math), and guarantees responsive, high-contrast readability across mobile and desktop viewports.
+
+---
+
+## ADR-015: Cloud Deployment Architecture (Vercel + Render + Neon PostgreSQL)
+
+- **Status:** Accepted (Deployment Prep)
+- **Context:** Free-tier Node web hosts such as Render use ephemeral local filesystems that reset SQLite files on restarts, while Render's free PostgreSQL expires after 30 days and Supabase free projects pause after 7 days of inactivity.
+- **Decision:** Deploy the frontend SPA on **Vercel** (with `frontend/vercel.json` SPA rewrites), the Express API on **Render** (`render.yaml` with `CORS_ORIGIN` restriction), and persistent database storage on **Neon** (serverless PostgreSQL using `backend/prisma/schema.postgres.prisma`), keeping SQLite for zero-setup local dev and CI. Update `seed.ts` upserts to `update: {}` so startup seeding never overwrites live bookings or seat counts.
+- **Why:** Prevents data loss across restarts, avoids database expiration during hiring reviews, and preserves clean zero-config local/CI execution.
