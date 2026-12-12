@@ -17,11 +17,7 @@ async function seed(): Promise<void> {
 
   const admin = await prisma.user.upsert({
     where: { email: 'admin@eventhub.dev' },
-    update: {
-      name: 'Admin Craftsperson',
-      passwordHash: adminPasswordHash,
-      role: 'ADMIN',
-    },
+    update: {},
     create: {
       name: 'Admin Craftsperson',
       email: 'admin@eventhub.dev',
@@ -32,11 +28,7 @@ async function seed(): Promise<void> {
 
   const user = await prisma.user.upsert({
     where: { email: 'user@eventhub.dev' },
-    update: {
-      name: 'Demo Attendee',
-      passwordHash: userPasswordHash,
-      role: 'USER',
-    },
+    update: {},
     create: {
       name: 'Demo Attendee',
       email: 'user@eventhub.dev',
@@ -114,7 +106,7 @@ async function seed(): Promise<void> {
   for (const event of events) {
     await prisma.event.upsert({
       where: { eventCode: event.eventCode },
-      update: event,
+      update: {},
       create: event,
     });
   }

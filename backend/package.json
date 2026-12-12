@@ -14,6 +14,10 @@
     "test:coverage": "vitest run --coverage",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
+    "db:generate:prod": "prisma generate --schema=prisma/schema.postgres.prisma",
+    "db:push:prod": "prisma db push --schema=prisma/schema.postgres.prisma",
+    "build:prod": "prisma generate --schema=prisma/schema.postgres.prisma && tsc",
+    "start:prod": "npx prisma db push --schema=prisma/schema.postgres.prisma --skip-generate && npm run seed && node dist/server.js",
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {

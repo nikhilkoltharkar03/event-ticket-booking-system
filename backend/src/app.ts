@@ -30,6 +30,7 @@ export interface AppDependencies {
   jwtSecret?: string;
   jwtExpiresIn?: string;
   adminInviteCode?: string;
+  corsOrigin?: string;
 }
 
 /**
@@ -42,6 +43,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const jwtSecret = deps.jwtSecret ?? env.jwtSecret;
   const jwtExpiresIn = deps.jwtExpiresIn ?? env.jwtExpiresIn;
   const adminInviteCode = deps.adminInviteCode ?? env.adminInviteCode;
+  const corsOrigin = deps.corsOrigin ?? env.corsOrigin;
 
   const userRepository = new PrismaUserRepository(prisma);
   const eventRepository = new PrismaEventRepository(prisma);
@@ -63,7 +65,15 @@ export function createApp(deps: AppDependencies = {}): Express {
   const bookingController = new BookingController(bookingService);
   const authenticate = createAuthenticateMiddleware(tokenService);
 
-  app.use(cors());
+  app.use(
+    cors(
+      corsOrigin
+        ? {
+            origin: corsOrigin.split(',').map((origin) => origin.trim()),
+          }
+        : undefined,
+    ),
+  );
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
