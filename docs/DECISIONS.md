@@ -148,3 +148,15 @@
 - **Why:**
   - Running `npm run seed` multiple times stays 100% idempotent.
   - Relative dates ensure demo events never silently expire between grading dates, while one seeded past event (`THT-2026-07`) explicitly demonstrates upcoming-only filtering on `GET /api/events`.
+
+---
+
+## ADR-014: Box Office Editorial Frontend Architecture (React 19, Tailwind CSS v4 & RTL TDD)
+
+- **Status:** Accepted (Phase 5)
+- **Context:** The assessment requires an appealing, responsive React + Tailwind CSS SPA, and we explicitly designed `docs/DESIGN.md` to avoid generic AI-generated UI clutter (rainbow gradients, emoji icons, heavy shadows).
+- **Decision:**
+  - Build a clean React 19 + TypeScript + Vite SPA styled with Tailwind CSS v4 (`@tailwindcss/vite`) following the **Box Office Editorial** palette (`#FAF9F6` warm paper, `#FFFFFF` cards, `#E6E2D8` hairlines, `#18181B` ink, `#C2410C` terracotta accents) and `lucide-react` stroke icons.
+  - Centralize HTTP calls in `src/api/*` with `ApiError` normalization and share integer-cent `calculateTotalPrice()` logic with the backend so live checkout previews always match server calculations.
+  - Drive frontend UI behavior with Vitest + React Testing Library component tests written test-first (`auth.test.tsx`, `events-dashboard.test.tsx`, `bookings.test.tsx`, `admin.test.tsx`).
+- **Why:** Keeps UI state predictable, matches backend business rules (including disabled states and price math), and guarantees responsive, high-contrast readability across mobile and desktop viewports.
