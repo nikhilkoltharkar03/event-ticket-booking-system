@@ -137,3 +137,14 @@
 - **Context:** The specification states: *"Only the user who made a booking can cancel it, and only before the event starts."*
 - **Decision:** Enforce `booking.userId === authenticatedUserId` strictly in `BookingService.cancelBooking` without an Admin bypass, returning `403 Forbidden` for any other user (including Admins) and `400 ValidationError` once `event.dateTime <= clock.now()`.
 - **Why:** Honors the exact domain rule and ensures Admins cannot accidentally or unilaterally cancel an attendee's confirmed booking.
+
+---
+
+## ADR-013: Idempotent Database Seeding & Demo Scenarios
+
+- **Status:** Accepted (Phase 4)
+- **Context:** Reviewers and developers need an effortless, repeatable way to spin up the app with realistic demo accounts (Admin and User) and events covering upcoming, low-seat, sold-out, and past-event states—without creating duplicate records if the seed command is run multiple times.
+- **Decision:** Implement `backend/prisma/seed.ts` using `prisma.user.upsert` (keyed by unique `email`) and `prisma.event.upsert` (keyed by unique `eventCode`), computing event dates dynamically relative to the current date (`daysFromNow`).
+- **Why:**
+  - Running `npm run seed` multiple times stays 100% idempotent.
+  - Relative dates ensure demo events never silently expire between grading dates, while one seeded past event (`THT-2026-07`) explicitly demonstrates upcoming-only filtering on `GET /api/events`.
