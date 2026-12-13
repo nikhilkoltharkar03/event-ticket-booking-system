@@ -4,7 +4,7 @@ A full-stack **Event Ticket Booking System** built from scratch using strict **T
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://event-ticket-booking-system-eta.vercel.app)
 [![CI Verification](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-72%20Passing%20(63%20Backend%20%2B%209%20Frontend)-166534)](docs/test-report.md)
+[![Tests](https://img.shields.io/badge/Tests-75%20Passing%20(63%20Backend%20%2B%2012%20Frontend)-166534)](docs/test-report.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript&logoColor=white)](backend/tsconfig.json)
 
 ### Live Deployment
@@ -53,7 +53,7 @@ flowchart LR
 ```
 
 ### Supporting Documentation
-- [Architecture Decision Records (`docs/DECISIONS.md`)](docs/DECISIONS.md) — ADR-001 through ADR-014 explaining every technical choice and trade-off.
+- [Architecture Decision Records (`docs/DECISIONS.md`)](docs/DECISIONS.md) — ADR-001 through ADR-015 explaining every technical choice and trade-off.
 - [Frontend Design System (`docs/DESIGN.md`)](docs/DESIGN.md) — Box Office Editorial palette, typography, and component specs.
 - [Automated Test & Coverage Report (`docs/test-report.md`)](docs/test-report.md) — Full suite breakdown and V8 coverage table.
 
@@ -160,7 +160,7 @@ npm run build
 ```
 
 - **Backend:** **10 test files, 63 tests passing** (unit + SQLite integration + concurrency race tests)
-- **Frontend:** **5 test files, 9 tests passing** (Vitest + React Testing Library)
+- **Frontend:** **6 test files, 12 tests passing** (Vitest + React Testing Library)
 - See full breakdown in [`docs/test-report.md`](docs/test-report.md).
 
 ---

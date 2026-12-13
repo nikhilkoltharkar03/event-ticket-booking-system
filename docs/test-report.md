@@ -1,6 +1,6 @@
 # Automated Test & Coverage Report
 
-> **Last Updated:** Phase 6 (Full-Stack Test Suite Complete — Backend 63/63 + Frontend 9/9)
+> **Last Updated:** Editorial Landing & Full-Stack Verification Complete — Backend 63/63 + Frontend 12/12
 
 ---
 
@@ -46,7 +46,7 @@
 ## Frontend Test Suite (`frontend/npm test`)
 
 - **Runner:** Vitest `v3.2.7` + `jsdom` + `@testing-library/react`
-- **Result:** **5 test files passed (5/5)** | **9 tests passed (9/9)** | **0 failed** | **0 skipped**
+- **Result:** **6 test files passed (6/6)** | **12 tests passed (12/12)** | **0 failed** | **0 skipped**
 
 ### Suite Breakdown
 
@@ -57,3 +57,4 @@
 | `tests/bookings.test.tsx` | Component (RTL) | 1 | Conditional `Cancel Booking` button (only confirmed upcoming) & two-step confirmation cancel |
 | `tests/admin.test.tsx` | Component (RTL) | 1 | `Include Past Events` toggle, create event modal, `+50` add-seats preset, inline delete confirmation |
 | `tests/navbar.test.tsx` | Component (RTL) | 2 | Role-scoped nav links (`USER` vs `ADMIN`) and `Sign Out` logout trigger |
+| `tests/landing.test.tsx` | Component (RTL) | 3 | Unauthenticated editorial landing view (no protected API call), 1-click demo login + error alert, authenticated HomeRoute dashboard render |
