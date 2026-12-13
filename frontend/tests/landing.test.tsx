@@ -34,7 +34,7 @@ describe('LandingPage & HomeRoute (RTL)', () => {
     vi.clearAllMocks();
   });
 
-  it('renders editorial welcome screen on / when unauthenticated without calling protected events API', () => {
+  it('renders consumer-first box office landing copy on / when unauthenticated without calling protected events API', () => {
     const authValue = makeAuthValue({ isAuthenticated: false });
 
     render(
@@ -49,7 +49,7 @@ describe('LandingPage & HomeRoute (RTL)', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: /reserve seats for upcoming live events, without overbooking\./i,
+        name: /find your seat at the next live event\./i,
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /sign in/i })).toHaveAttribute('href', '/login');
@@ -57,12 +57,18 @@ describe('LandingPage & HomeRoute (RTL)', () => {
       'href',
       '/register',
     );
-    expect(screen.getByRole('button', { name: /enter as demo user/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /enter as demo admin/i })).toBeInTheDocument();
+    expect(screen.getByText(/real-time seat availability/i)).toBeInTheDocument();
+    expect(screen.getByText(/flexible cancellations/i)).toBeInTheDocument();
+    expect(screen.getByText(/digital ticket wallet/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/jwt-protected|atomic seat locks|seeded evaluator/i),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /demo user/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /demo admin/i })).toBeInTheDocument();
     expect(eventsApi.list).not.toHaveBeenCalled();
   });
 
-  it('logs in via 1-click Demo User and Demo Admin buttons and shows alert on failure', async () => {
+  it('logs in via 1-click Demo User and Demo Admin preview buttons and shows alert on failure', async () => {
     const user = userEvent.setup();
     const loginMock = vi
       .fn()
@@ -86,7 +92,7 @@ describe('LandingPage & HomeRoute (RTL)', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByRole('button', { name: /enter as demo user/i }));
+    await user.click(screen.getByRole('button', { name: /demo user/i }));
     await waitFor(() => {
       expect(loginMock).toHaveBeenNthCalledWith(1, {
         email: 'user@eventhub.dev',
@@ -94,7 +100,7 @@ describe('LandingPage & HomeRoute (RTL)', () => {
       });
     });
 
-    await user.click(screen.getByRole('button', { name: /enter as demo admin/i }));
+    await user.click(screen.getByRole('button', { name: /demo admin/i }));
     await waitFor(() => {
       expect(loginMock).toHaveBeenNthCalledWith(2, {
         email: 'admin@eventhub.dev',
